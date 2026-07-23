@@ -71,3 +71,11 @@ class MainWindow(QMainWindow):
 
         if folder:
             self.log.append(f"Output Folder:\n{folder}\n")
+import sys
+from PySide6.QtWidgets import QApplication
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    window = MainWindow()
+    window.show()
+    sys.exit(app.exec())
