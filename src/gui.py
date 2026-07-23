@@ -75,7 +75,8 @@ class MainWindow(QMainWindow):
             self,
             "Select CPR PDF",
             "",
-            "PDF Files (*.pdf)"
+            "PDF Files (*.pdf)",
+            options=QFileDialog.DontUseNativeDialog
         )
 
         if file:
@@ -85,7 +86,8 @@ class MainWindow(QMainWindow):
     def select_folder(self):
         folder = QFileDialog.getExistingDirectory(
             self,
-            "Select Output Folder"
+            "Select Output Folder",
+            options=QFileDialog.ShowDirsOnly | QFileDialog.DontUseNativeDialog
         )
 
         if folder:
