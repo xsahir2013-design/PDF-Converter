@@ -1,0 +1,21 @@
+from dataclasses import dataclass
+
+
+@dataclass
+class Taxpayer:
+
+    sr_no: int
+
+    cnic_ntn: str
+
+    name: str
+
+    tax_office: str
+
+    section: str
+
+    payment_amount: float
+
+    tax_deducted: float
+
+    address: str
