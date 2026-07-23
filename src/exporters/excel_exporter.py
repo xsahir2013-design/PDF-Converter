@@ -14,46 +14,21 @@ def export_excel(header, taxpayers, output_file):
 
     wb = Workbook()
 
-
-    # =========================
-    # Sheet 1 - CPR Summary
-    # =========================
-
-    ws = wb.active
-    ws.title = "CPR Summary"
-
-
-    ws.append(["Field", "Value"])
-
-
-    for key, value in header.items():
-
-        ws.append(
-            [
-                key.replace("_", " ").title(),
-                value
-            ]
-        )
-
-
-    # =========================
-    # Sheet 2 - Taxpayers
-    # =========================
-
-    ws2 = wb.create_sheet(
-        "Taxpayers"
-    )
+    ws2 = wb.active
+    ws2.title = "Taxpayers"
 
 
     headers = [
-        "Sr No",
-        "CNIC / NTN",
-        "Name",
-        "Tax Office",
-        "Section",
-        "Payment Amount",
-        "Tax Deducted",
-        "Address"
+        "Sr",
+        "RTO",
+        "Status",
+        "NTN/CNIC",
+        "Business Name",
+        "Address",
+        "Payment Section",
+        "Account Head",
+        "Taxable Amount",
+        "Tax Amount"
     ]
 
 
@@ -61,61 +36,35 @@ def export_excel(header, taxpayers, output_file):
 
 
     for taxpayer in taxpayers:
+        
+        # Split section into Payment Section and Account Head
+        section_parts = taxpayer.section.split(" / ")
+        payment_section = section_parts[0].strip() if len(section_parts) > 0 else taxpayer.section
+        account_head = section_parts[1].strip() if len(section_parts) > 1 else ""
 
         ws2.append(
             [
                 taxpayer.sr_no,
+                taxpayer.tax_office.title(),
+                taxpayer.status,
                 taxpayer.cnic_ntn,
                 taxpayer.name,
-                taxpayer.tax_office,
-                taxpayer.section,
+                taxpayer.address,
+                payment_section,
+                account_head,
                 taxpayer.payment_amount,
-                taxpayer.tax_deducted,
-                taxpayer.address
+                taxpayer.tax_deducted
             ]
         )
 
 
-    # Formatting
-
-    for sheet in wb:
-
-        for cell in sheet[1]:
-
-            cell.font = Font(
-                bold=True,
-                color="FFFFFF"
-            )
-
-            cell.fill = PatternFill(
-                "solid",
-                fgColor="1F4E78"
-            )
-
-            cell.alignment = Alignment(
-                horizontal="center"
-            )
-
-
-        for column in sheet.columns:
-
-            max_length = 0
-
-            letter = column[0].column_letter
-
-            for cell in column:
-
-                if cell.value:
-
-                    max_length = max(
-                        max_length,
-                        len(str(cell.value))
-                    )
-
-
-            sheet.column_dimensions[letter].width = (
-                max_length + 5
-            )
+    for column in ws2.columns:
+        max_length = 0
+        letter = column[0].column_letter
+        for cell in column:
+            if cell.value:
+                max_length = max(max_length, len(str(cell.value)))
+        ws2.column_dimensions[letter].width = (max_length + 5)
 
 
     wb.save(output_file)

@@ -71,6 +71,7 @@ def parse_taxpayers(text):
                 cnic_ntn=cnic,
                 name=extract_name(record),
                 tax_office=extract_tax_office(record),
+                status=extract_status(record),
                 section=section,
                 payment_amount=payment,
                 tax_deducted=tax,
@@ -121,28 +122,32 @@ def split_records(text):
 
 
 def extract_name(record):
-
     lines = record.splitlines()
-
     name = []
+    office = extract_tax_office(record)
 
     for line in lines:
-
         if re.search(r"\d{13}", line):
             break
 
-        if re.search(r"\d+[A-Z]+\s*/\s*B\d+", line):
-            break
+        # Remove section and everything after it
+        line = re.sub(r"\d+[A-Z]+\s*/\s*B\d+.*", "", line)
 
+        # Remove SR NO, RTO, IND/
         line = re.sub(
-            r"^\d+\s+RTO\s+(IND|OI)/?",
+            r"^\d+\s+RTO\s+([A-Z]+)/?",
             "",
             line,
             flags=re.I
         )
 
+        # Remove tax office
+        if office:
+            line = re.sub(r"(?i)\b" + office + r"\b", "", line)
+
+        # Clean up commas or amounts if left
         line = re.sub(
-            r"\d{1,3}(,\d{3})+\s+\d{1,3}(,\d{3})+$",
+            r"\b\d{1,3}(?:,\d{3})+\b",
             "",
             line
         )
@@ -150,8 +155,8 @@ def extract_name(record):
         if line.strip():
             name.append(line.strip())
 
-
-    return " ".join(name)
+    # join and replace multiple spaces with single space
+    return re.sub(r"\s+", " ", " ".join(name)).strip()
 
 
 
@@ -172,9 +177,14 @@ def extract_tax_office(record):
 
             return office
 
-
     return ""
 
+
+def extract_status(record):
+    match = re.search(r"^\d+\s+RTO\s+([A-Z]+)/?", record, flags=re.I | re.MULTILINE)
+    if match:
+        return match.group(1).upper()
+    return "IND"
 
 
 def extract_address(record):

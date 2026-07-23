@@ -12,6 +12,8 @@ class Taxpayer:
 
     tax_office: str
 
+    status: str
+
     section: str
 
     payment_amount: float
