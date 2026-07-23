@@ -1,6 +1,9 @@
 import os
 import sys
 
+# Add the project root to sys.path to fix ModuleNotFoundError
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 from PySide6.QtWidgets import (
     QApplication,
     QFileDialog,
