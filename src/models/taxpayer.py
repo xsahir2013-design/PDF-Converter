@@ -21,3 +21,16 @@ class Taxpayer:
     tax_deducted: float
 
     address: str
+
+
+    def to_dict(self):
+        return {
+            "Sr No": self.sr_no,
+            "CNIC/NTN": self.cnic_ntn,
+            "Name": self.name,
+            "Tax Office": self.tax_office,
+            "Section": self.section,
+            "Payment Amount": self.payment_amount,
+            "Tax Deducted": self.tax_deducted,
+            "Address": self.address
+        }

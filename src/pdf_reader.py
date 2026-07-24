@@ -1,13 +1,21 @@
-import pdfplumber
+import fitz   # PyMuPDF
 
 
-def extract_text(pdf_path):
-    text = ""
+class PDFReader:
 
-    with pdfplumber.open(pdf_path) as pdf:
-        for page in pdf.pages:
-            page_text = page.extract_text()
-            if page_text:
-                text += page_text + "\n"
+    def __init__(self, file_path):
+        self.file_path = file_path
 
-    return text
+
+    def extract_text(self):
+
+        text = ""
+
+        document = fitz.open(self.file_path)
+
+        for page in document:
+            text += page.get_text()
+
+        document.close()
+
+        return text
