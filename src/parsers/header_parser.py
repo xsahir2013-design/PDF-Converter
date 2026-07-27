@@ -1,53 +1,135 @@
 import re
-from typing import Dict, Optional
 
 
-def parse_header(text: str) -> Dict[str, str]:
+def clean_amount(value):
     """
-    Parse header information from text using regex patterns.
-    
-    Args:
-        text: The input text to parse
-        
-    Returns:
-        Dictionary containing extracted data with empty strings as defaults
+    Convert comma separated amount into float.
+
+    Example:
+    94,414,409 -> 94414409.0
     """
+
+    if not value:
+        return 0.0
+
+    try:
+        return float(
+            value.replace(",", "").strip()
+        )
+    except ValueError:
+        return 0.0
+
+
+
+def parse_header(text):
+    """
+    Extract CPR header information from FBR CPR PDF text.
+    Returns dictionary.
+    """
+
     data = {}
 
+
     patterns = {
-        "cpr_no": r"CPR\s+No\s*:\s*([^\n]+?)(?:\n|$)",
-        "payment_date": r"Payment\s+Date\s*:\s*([^\n]+?)(?:\n|$)",
-        "payment_section": r"Payment\s+Section\s*:\s*([^\n]+?)(?:\n|$)",
-        "tax_year": r"Tax\s+Year\s*:\s*([^\n]+?)(?:\n|$)",
-        "account_head": r"Account\s+Head\s*(?:NAM)?\s*:\s*([^\n]+?)(?:\n|$)",
-        "month_year": r"Month\s*/\s*Year\s*:\s*([^\n]+?)(?:\n|$)",
-        "ntn": r"NTN\s*/\s*FTN\s*:\s*([^\n]+?)(?:\n|$)",
-        "registration_no": r"Registration\s*/\s*Inc\s+No\.\s*:\s*([^\n]+?)(?:\n|$)",
-        "withholding_agent": r"Name\s*:\s*([^\n]+?)(?:\n|$)",
-        "tax_payers": r"No\.\s*of\s*Tax\s+Payers\s*:\s*(\d+)",
-        "amount_tax": r"Amount\s+of\s+Tax\s*:\s*([\d,]+)"
+
+        "cpr_number":
+            r"CPR No\s*:\s*(IT-[0-9\-]+)",
+
+
+        "payment_date":
+            r"Payment Date\s*:\s*([0-9]{2}-[A-Za-z]{3}-[0-9]{4})",
+
+
+        "payment_section":
+            r"Payment Section\s*:\s*(.*?)RTO/LTO",
+
+
+        "rto":
+            r"RTO/LTO\s*:\s*([A-Z ]+)",
+
+
+        "nature_of_payment":
+            r"Nature of Payment\s*:\s*(.*?)Tax Year",
+
+
+        "tax_year":
+            r"Tax Year\s*:\s*(\d{4})",
+
+
+        "account_head":
+            r"Account Head\(NAM\)\s*:\s*([A-Z0-9]+)",
+
+
+        "month_year":
+            r"Month/Year\s*:\s*([0-9/]+)",
+
+
+        "ntn":
+            r"NTN / FTN\s*:\s*([A-Z0-9\-]+)",
+
+
+        "registration_no":
+            r"Registration / Inc No\.\s*:\s*([0-9]+)",
+
+
+        "withholding_agent":
+            r"Name\s*:\s*(.*?)\s*No\. of Tax Payers",
+
+
+        "total_taxpayers":
+            r"No\. of Tax Payers\s*:\s*(\d+)",
+
+
+        "total":
+            r"Total:\s*([\d,]+)\s+([\d,]+)",
+
+
+        "amount_of_tax":
+            r"Amount of Tax\s*:\s*([\d,]+)"
+
     }
 
+
+
     for key, pattern in patterns.items():
-        match = re.search(pattern, text, re.MULTILINE | re.IGNORECASE)
-        if match:
-            value = match.group(1).strip()
-            # Remove extra whitespace
-            data[key] = re.sub(r'\s+', ' ', value)
+
+        match = re.search(
+            pattern,
+            text,
+            flags=re.S | re.I
+        )
+
+
+        if not match:
+            continue
+
+
+
+        if key == "total":
+
+            data["total_payment"] = clean_amount(
+                match.group(1)
+            )
+
+            data["total_tax"] = clean_amount(
+                match.group(2)
+            )
+
+
+        elif key == "amount_of_tax":
+
+            data["total_tax"] = clean_amount(
+                match.group(1)
+            )
+
+
         else:
-            data[key] = ""
 
-    # Extract total payment and tax
-    total_match = re.search(r"Total\s*:\s*([\d,]+)\s+([\d,]+)", text, re.IGNORECASE)
-    if total_match:
-        data["total_payment"] = total_match.group(1).strip()
-        data["total_tax"] = total_match.group(2).strip()
-    else:
-        data["total_payment"] = ""
-        data["total_tax"] = ""
+            data[key] = (
+                match.group(1)
+                .strip()
+                .replace("\n", " ")
+            )
 
-    # Extract tax office
-    office_match = re.search(r"RTO\s+([A-Z\s]+?)(?:\n|$)", text, re.MULTILINE)
-    data["tax_office"] = office_match.group(1).strip() if office_match else ""
 
     return data

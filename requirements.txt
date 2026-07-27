@@ -1,8 +1,0 @@
-customtkinter
-openpyxl
-pandas
-pdfplumber
-Pillow
-pytesseract
-PyMuPDF
-pytest
